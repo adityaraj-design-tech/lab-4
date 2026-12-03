@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Campus Dashboard</title>
+  <style>
+    /* 1. Reusable Design Tokens (Light Mode Default) */
+    :root {
+      --primary-color: #1e40af;
+      --primary-hover: #1d4ed8;
+      --bg-color: #f1f5f9;
+      --card-bg: #ffffff;
+      --text-color: #0f172a;
+      --muted-text: #475569;
+      --border-color: #cbd5e1;
+      --highlight-color: #b45309;
+      --highlight-bg: #fffbeb;
+      --spacing-xs: 0.5rem;
+      --spacing-sm: 0.75rem;
+      --spacing-md: 1.25rem;
+      --spacing-lg: 2rem;
+      --radius: 10px;
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 10px 24px rgba(15, 23, 42, 0.14);
+      --theme-transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+    }
+
+    /* 2. Dark Mode Tokens via data-theme="dark" */
+    html[data-theme="dark"] {
+      --primary-color: #60a5fa;
+      --primary-hover: #93c5fd;
+      --bg-color: #0b1120;
+      --card-bg: #1e293b;
+      --text-color: #f8fafc;
+      --muted-text: #cbd5e1;
+      --border-color: #334155;
+      --highlight-color: #fbbf24;
+      --highlight-bg: #292524;
+      --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.45);
+      --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.65);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      line-height: 1.5;
+      transition: var(--theme-transition);
+    }
+
+    /* Header & Navigation */
+    header {
+      background-color: var(--card-bg);
+      border-bottom: 1px solid var(--border-color);
+      padding: var(--spacing-md) var(--spacing-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--spacing-md);
+      transition: var(--theme-transition);
+    }
+
+    .brand {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--primary-color);
+      text-decoration: none;
+    }
+
+    nav ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--spacing-md);
+    }
+
+    nav a {
+      color: var(--text-color);
+      text-decoration: none;
+      font-weight: 500;
+      padding: 0.25rem 0.4rem;
+      border-radius: 6px;
+      transition: var(--theme-transition), color 0.2s ease;
+    }
+
+    nav a:hover,
+    nav a:focus-visible {
+      color: var(--primary-color);
+      outline: 2px solid var(--primary-color);
+      outline-offset: 2px;
+    }
+
+    /* Theme Toggle Button & Interactive Button Styling */
+    .btn {
+      background-color: var(--primary-color);
+      color: var(--card-bg);
+      border: 1px solid var(--primary-color);
+      border-radius: 8px;
+      padding: 0.55rem 1rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .btn:hover {
+      background-color: var(--primary-hover);
+      border-color: var(--primary-hover);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--primary-color);
+      outline-offset: 3px;
+    }
+
+    /* Main Dashboard Layout */
+    main {
+      max-width: 1200px;
+      margin: var(--spacing-lg) auto;
+      padding: 0 var(--spacing-lg);
+    }
+
+    .dashboard-header {
+      margin-bottom: var(--spacing-md);
+    }
+
+    .dashboard-header h1 {
+      margin: 0 0 var(--spacing-xs);
+      font-size: 1.75rem;
+    }
+
+    .dashboard-header p {
+      margin: 0;
+      color: var(--muted-text);
+    }
+
+    /* 3. Container Query Setup */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: var(--spacing-md);
+    }
+
+    .card-wrapper {
+      container-type: inline-size;
+      container-name: dashboard-card;
+    }
+
+    /* Card Entrance Animation (transform & opacity) */
+    @keyframes cardEnter {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: var(--spacing-md);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--spacing-sm);
+      opacity: 0;
+      animation: cardEnter 0.45s ease forwards;
+      transition: var(--theme-transition), transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .card-wrapper:nth-child(2) .card {
+      animation-delay: 0.08s;
+    }
+
+    .card-wrapper:nth-child(3) .card {
+      animation-delay: 0.16s;
+    }
+
+    .card-wrapper:nth-child(4) .card {
+      animation-delay: 0.24s;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted-text);
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--spacing-xs);
+      margin-top: var(--spacing-xs);
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      border: 1px solid var(--border-color);
+    }
+
+    /* Expandable Details Panel */
+    .card-details {
+      margin-top: var(--spacing-sm);
+      padding-top: var(--spacing-sm);
+      border-top: 1px dashed var(--border-color);
+      font-size: 0.92rem;
+    }
+
+    .card-details ul {
+      margin: var(--spacing-xs) 0 0;
+      padding-left: 1.2rem;
+      color: var(--text-color);
+    }
+
+    .card-details li {
+      margin-bottom: 0.35rem;
+    }
+
+    /* :has() Selector to highlight cards with urgent announcements/items */
+    .card:has([data-urgent="true"]) {
+      border-color: var(--highlight-color);
+      background-color: var(--highlight-bg);
+    }
+
+    .card:has([data-urgent="true"]) .badge {
+      background-color: var(--highlight-color);
+      color: #ffffff;
+      border-color: var(--highlight-color);
+    }
+
+    /* @container query adjusting layout when card container is wide */
+    @container dashboard-card (min-width: 420px) {
+      .card {
+        padding: var(--spacing-lg);
+      }
+
+      .card-meta {
+        flex-direction: row;
+        align-items: center;
+      }
+    }
+
+    /* Reduced Motion Accessibility Support */
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+
+      .card {
+        opacity: 1;
+        transform: none;
+      }
+
+      .card:hover,
+      .btn:hover,
+      .btn:active {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="#" class="brand">KL University — Smart Campus</a>
+    <nav aria-label="Primary Navigation">
+      <ul>
+        <li><a href="#home">Home</a></li>
+        <li><a href="#events">Events</a></li>
+        <li><a href="#clubs">Clubs</a></li>
+        <li><a href="#services">Services</a></li>
+      </ul>
+    </nav>
+    <button id="theme-toggle" class="btn" type="button" aria-pressed="false">
+      Dark Mode
+    </button>
+  </header>
+
+  <main id="home">
+    <div class="dashboard-header">
+      <h1>Smart Campus Dashboard</h1>
+      <p>Centralized view of campus events, student clubs, announcements, and services.</p>
+    </div>
+
+    <section class="dashboard-grid" aria-label="Dashboard Cards">
+      <div class="card-wrapper" id="events">
+        <article class="card">
+          <div>
+            <h2>Campus Events</h2>
+            <p>Upcoming technical fests, guest lectures, and inter-college competitions across campus.</p>
+          </div>
+          <div class="card-meta">
+            <span class="badge">3 Upcoming</span>
+            <button
+              class="btn details-toggle"
+              type="button"
+              aria-expanded="false"
+              aria-controls="details-events"
+              data-open-text="Hide Events"
+              data-closed-text="View Events"
+            >
+              View Events
+            </button>
+          </div>
+          <div class="card-details" id="details-events" hidden>
+            <strong>Event Details:</strong>
+            <ul>
+              <li><strong>SAMAYK (Technical Fest):</strong> 29th, 30th &amp; 31st Nov, 2026 at 6:00 PM.</li>
+              <li><strong>SURBHI (Cultural Fest):</strong> 2nd &amp; 3rd Feb, 2027 at 5:30 PM.</li>
+              <li><strong>Robothon &amp; DSA-Hackathon:</strong> Jan &amp; Feb 2027 overnight challenges (5:30 PM to 7:00 AM).</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+
+      <div class="card-wrapper" id="clubs">
+        <article class="card">
+          <div>
+            <h2>Student Clubs</h2>
+            <p>Join robotics, coding, cultural, and literary clubs and track weekly sessions.</p>
+          </div>
+          <div class="card-meta">
+            <span class="badge">Active Chapters</span>
+            <button
+              class="btn details-toggle"
+              type="button"
+              aria-expanded="false"
+              aria-controls="details-clubs"
+              data-open-text="Hide Clubs"
+              data-closed-text="Explore Clubs"
+            >
+              Explore Clubs
+            </button>
+          </div>
+          <div class="card-details" id="details-clubs" hidden>
+            <strong>Club Details:</strong>
+            <ul>
+              <li><strong>Robotics &amp; IoT Club:</strong> Rover prototyping, sensors, and embedded hardware labs.</li>
+              <li><strong>Competitive Coding &amp; DSA Club:</strong> Weekly problem-solving sprints and algorithm practice.</li>
+              <li><strong>Cultural &amp; Literary Society:</strong> Music, drama, debate, and campus fest teams.</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+
+      <div class="card-wrapper" id="announcements">
+        <article class="card">
+          <div>
+            <h2>Announcements</h2>
+            <p data-urgent="true">Exam registration deadline and hostel advisory updates are now live.</p>
+          </div>
+          <div class="card-meta">
+            <span class="badge">Priority Notice</span>
+            <button
+              class="btn details-toggle"
+              type="button"
+              aria-expanded="false"
+              aria-controls="details-announcements"
+              data-open-text="Hide Notice"
+              data-closed-text="Read Notice"
+            >
+              Read Notice
+            </button>
+          </div>
+          <div class="card-details" id="details-announcements" hidden>
+            <strong>Announcement Details:</strong>
+            <ul>
+              <li><strong>Registration Rule:</strong> Event registrations close 2 days prior to each event.</li>
+              <li><strong>Exam &amp; Hostel Advisory:</strong> Check portal deadlines and hostel curfew/outing notices.</li>
+              <li><strong>Coordinator Desk:</strong> Student Activity Center, Room 104 (9:00 AM – 5:00 PM).</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+
+      <div class="card-wrapper" id="services">
+        <article class="card">
+          <div>
+            <h2>Campus Services</h2>
+            <p>Access library bookings, transport schedules, health center hours, and IT support.</p>
+          </div>
+          <div class="card-meta">
+            <span class="badge">All Open</span>
+            <button
+              class="btn details-toggle"
+              type="button"
+              aria-expanded="false"
+              aria-controls="details-services"
+              data-open-text="Hide Services"
+              data-closed-text="Open Services"
+            >
+              Open Services
+            </button>
+          </div>
+          <div class="card-details" id="details-services" hidden>
+            <strong>Service Details:</strong>
+            <ul>
+              <li><strong>Central Library:</strong> Reading hall seats, book renewals, and digital journals.</li>
+              <li><strong>Campus Transport:</strong> Scheduled shuttle routes and timings.</li>
+              <li><strong>Health Center &amp; IT Support:</strong> Medical care desk and student Wi-Fi / portal help.</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const toggleBtn = document.getElementById("theme-toggle");
+    const rootEl = document.documentElement;
+
+    toggleBtn.addEventListener("click", () => {
+      const isDark = rootEl.getAttribute("data-theme") === "dark";
+      const nextTheme = isDark ? "light" : "dark";
+      rootEl.setAttribute("data-theme", nextTheme);
+      toggleBtn.setAttribute("aria-pressed", String(!isDark));
+      toggleBtn.textContent = isDark ? "Dark Mode" : "Light Mode";
+    });
+
+    const detailButtons = document.querySelectorAll(".details-toggle");
+    detailButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const panelId = btn.getAttribute("aria-controls");
+        const panel = document.getElementById(panelId);
+        if (!panel) return;
+
+        const isExpanded = btn.getAttribute("aria-expanded") === "true";
+        panel.hidden = isExpanded;
+        btn.setAttribute("aria-expanded", String(!isExpanded));
+        btn.textContent = !isExpanded
+          ? btn.getAttribute("data-open-text")
+          : btn.getAttribute("data-closed-text");
+      });
+    });
+  </script>
+</body>
+</html>
